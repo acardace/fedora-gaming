@@ -1,5 +1,5 @@
 # Build stage for umu-launcher
-FROM quay.io/fedora/fedora:latest AS umu-builder
+FROM quay.io/fedora/fedora:45 AS umu-builder
 
 RUN dnf install -y \
         rpm-build rpmdevtools \
@@ -21,7 +21,10 @@ RUN mkdir -p /root/rpmbuild/{SOURCES,SPECS} && \
 
 # Base gaming bootc image (GPU-agnostic)
 # GPU-specific layers are added by Containerfile.amd and Containerfile.nvidia
-FROM quay.io/fedora/fedora-bootc:latest
+# Pinned to a stable Fedora release: :latest rolled 44 -> 45 in early November
+# 2026 and silently broke the build. Bump this together with the punktfunk repo
+# group in rootfs/etc/yum.repos.d/punktfunk.repo.
+FROM quay.io/fedora/fedora-bootc:45
 
 # Install fish shell (used as default shell) and libvirt (for libvirt group)
 # Configure timezone, sudoers, and SELinux
@@ -62,7 +65,6 @@ RUN dnf install -y 'dnf5-command(copr)' && \
         "fedora-multimedia".exclude="gstreamer1-plugins-bad gstreamer1-plugins-ugly vlc-plugins-base" && \
     dnf config-manager setopt "fedora-rar".priority=4 && \
     dnf config-manager setopt "*rpmfusion*".priority=5 "*rpmfusion*".exclude="vlc-*" && \
-    dnf config-manager setopt "fedora".exclude="vlc-*" "updates".exclude="vlc-*" && \
     dnf clean all
 
 # Swap Mesa for Terra Mesa (Valve-patched, 26.x)
@@ -80,6 +82,10 @@ RUN dnf -y swap --repo=terra-mesa mesa-filesystem mesa-filesystem && \
     dnf clean all
 
 # Install KDE Plasma desktop (pulls in pipewire, wireplumber, bluez, Xwayland)
+# The kde-desktop group's Phonon backend is phonon-qt6-backend-vlc (Fedora does
+# not package phonon-qt6-backend-gstreamer), so the Fedora VLC libraries it needs
+# must stay installable: do not exclude vlc-* from fedora/updates. Only
+# rpmfusion's VLC stack is excluded, to keep a single provider of libvlc.
 RUN dnf install -y \
         @kde-desktop-environment \
         plasma-workspace plasma-desktop \
@@ -224,7 +230,7 @@ RUN rpm --import https://repo.papi-ux.com/polaris.gpg && \
     dnf clean all
 
 # Install Punktfunk (low-latency desktop/game streaming host) from the unom Gitea RPM
-# registry. The `fedora-44` group matches this image's base; the registry (not COPR) is
+# registry. The `fedora-45` group matches this image's base; the registry (not COPR) is
 # used because it carries the punktfunk-web console subpackage. It coexists with Polaris:
 # the native-only host (the default) shares only the management-API port (TCP 47990,
 # Polaris's web UI) with it, and that is moved to 47991 in

@@ -1,6 +1,6 @@
 [gitea-unom-punktfunk]
 name=punktfunk (unom)
-baseurl=https://git.unom.io/api/packages/unom/rpm/fedora-44
+baseurl=https://git.unom.io/api/packages/unom/rpm/fedora-45
 enabled=1
 gpgcheck=1
 repo_gpgcheck=1
