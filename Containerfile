@@ -24,7 +24,7 @@ RUN mkdir -p /root/rpmbuild/{SOURCES,SPECS} && \
 # Pinned to a stable Fedora release: :latest rolled 44 -> 45 in early November
 # 2026 and silently broke the build. Bump this together with the punktfunk repo
 # group in rootfs/etc/yum.repos.d/punktfunk.repo.
-FROM quay.io/fedora/fedora-bootc:45
+FROM quay.io/fedora/fedora-bootc:46
 
 # Install fish shell (used as default shell) and libvirt (for libvirt group)
 # Configure timezone, sudoers, and SELinux
