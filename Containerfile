@@ -1,5 +1,5 @@
 # Build stage for umu-launcher
-FROM quay.io/fedora/fedora:45 AS umu-builder
+FROM quay.io/fedora/fedora:46 AS umu-builder
 
 RUN dnf install -y \
         rpm-build rpmdevtools \
